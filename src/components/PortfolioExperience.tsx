@@ -1,0 +1,454 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  BarChart3,
+  BookOpen,
+  Globe,
+  Instagram,
+  Mail,
+  Sparkles,
+  X,
+} from "lucide-react";
+import CostCalculatorSection from "@/components/CostCalculatorSection";
+import { COPY, Lang } from "@/data/i18n";
+import { ArtworkCategory, IllustrationItem } from "@/data/illustrations";
+import { Currency } from "@/data/pricing";
+
+interface PortfolioExperienceProps {
+  items: IllustrationItem[];
+  usingSamples: boolean;
+}
+
+const CONTACT_EMAIL =
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL || "pablomiguel.ilustra@yahoo.com";
+
+export default function PortfolioExperience({
+  items,
+  usingSamples,
+}: PortfolioExperienceProps) {
+  const [lang, setLang] = useState<Lang>("es");
+  const [currency, setCurrency] = useState<Currency>("USD");
+  const [category, setCategory] = useState<"all" | ArtworkCategory>("all");
+  const [selectedArtwork, setSelectedArtwork] = useState<IllustrationItem | null>(null);
+  const [preselectedNote, setPreselectedNote] = useState<string>("");
+  const trackedPageRef = useRef(false);
+
+  const t = COPY[lang];
+
+  useEffect(() => {
+    const savedLang = window.localStorage.getItem("pm_lang");
+    if (savedLang === "en" || savedLang === "es") setLang(savedLang);
+    const savedCurrency = window.localStorage.getItem("pm_currency");
+    if (savedCurrency === "EUR" || savedCurrency === "USD") setCurrency(savedCurrency);
+  }, []);
+
+  useEffect(() => {
+    if (trackedPageRef.current) return;
+    trackedPageRef.current = true;
+    void fetch("/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        eventType: "page_view",
+        path: "/",
+        lang,
+        referrer: document.referrer || "",
+      }),
+    }).catch(() => {});
+  }, [lang]);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setSelectedArtwork(null);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  function handleLangChange(next: Lang) {
+    setLang(next);
+    window.localStorage.setItem("pm_lang", next);
+  }
+
+  function handleCurrencyChange(next: Currency) {
+    setCurrency(next);
+    window.localStorage.setItem("pm_currency", next);
+  }
+
+  function openArtwork(item: IllustrationItem) {
+    setSelectedArtwork(item);
+    void fetch("/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        eventType: "artwork_view",
+        path: "/",
+        lang,
+        artworkId: item.id,
+      }),
+    }).catch(() => {});
+  }
+
+  const filteredItems = useMemo(() => {
+    if (category === "all") return items;
+    return items.filter((item) => item.category === category);
+  }, [category, items]);
+
+  return (
+    <div className="min-h-screen bg-white text-ink">
+      {/* Navbar */}
+      <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+          <a href="#" className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent-dark">
+              <BookOpen className="h-4 w-4" />
+            </span>
+            <span className="font-display text-sm font-bold tracking-tight text-ink sm:text-base">
+              Pablo Miguel <span className="font-normal text-muted">Ilustración</span>
+            </span>
+          </a>
+
+          <nav className="hidden items-center gap-6 text-sm font-medium text-muted md:flex">
+            <a href="#portfolio" className="transition hover:text-ink">
+              {t.nav.portfolio}
+            </a>
+            <a href="#process" className="transition hover:text-ink">
+              {t.nav.process}
+            </a>
+            <a href="#calculator" className="transition hover:text-ink">
+              {t.nav.calculator}
+            </a>
+            <a href="#contact" className="transition hover:text-ink">
+              {t.nav.contact}
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            {/* Language toggle */}
+            <div className="inline-flex items-center rounded-full border border-line bg-paper p-0.5 text-xs">
+              <Globe className="ml-2 mr-1 h-3.5 w-3.5 text-muted" />
+              {(["es", "en"] as Lang[]).map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  onClick={() => handleLangChange(l)}
+                  className={`rounded-full px-2.5 py-1 font-semibold uppercase transition ${
+                    lang === l ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+
+            {/* Currency quick toggle */}
+            <div className="hidden items-center rounded-full border border-line bg-paper p-0.5 text-xs sm:inline-flex">
+              {(["USD", "EUR"] as Currency[]).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => handleCurrencyChange(c)}
+                  className={`rounded-full px-2.5 py-1 font-semibold transition ${
+                    currency === c ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {c === "USD" ? "$" : "€"}
+                </button>
+              ))}
+            </div>
+
+            <Link
+              href="/dashboard"
+              title={t.nav.dashboard}
+              className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-muted transition hover:border-stone-300 hover:text-ink"
+            >
+              <BarChart3 className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{t.nav.dashboard}</span>
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <section className="mx-auto max-w-6xl px-5 pb-16 pt-16 sm:px-8 sm:pb-24 sm:pt-24">
+        <div className="max-w-3xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3.5 py-1.5 text-xs font-medium text-muted">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <span>{t.hero.availability}</span>
+          </div>
+
+          <p className="mt-6 text-sm font-semibold uppercase tracking-wider text-accent">
+            {t.hero.eyebrow}
+          </p>
+
+          <h1 className="mt-3 font-display text-4xl font-bold leading-[1.12] tracking-tight text-ink sm:text-5xl lg:text-6xl">
+            {t.hero.title}
+          </h1>
+
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+            {t.hero.subtitle}
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <a
+              href="#calculator"
+              className="inline-flex items-center gap-2 rounded-xl bg-ink px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-stone-800"
+            >
+              <Sparkles className="h-4 w-4 text-amber-300" />
+              {t.hero.ctaPrimary}
+            </a>
+
+            <a
+              href="#portfolio"
+              className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-6 py-3.5 text-sm font-semibold text-ink transition hover:border-stone-300 hover:bg-paper"
+            >
+              {t.hero.ctaSecondary}
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-6 text-sm text-muted">
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="inline-flex items-center gap-2 transition hover:text-ink"
+            >
+              <Mail className="h-4 w-4 text-accent" />
+              <span>
+                {t.hero.emailLabel}{" "}
+                <strong className="font-medium text-ink">{CONTACT_EMAIL}</strong>
+              </span>
+            </a>
+
+            <a
+              href="https://www.instagram.com/pablomiguel.ilustra/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 transition hover:text-ink"
+            >
+              <Instagram className="h-4 w-4 text-accent" />
+              @pablomiguel.ilustra
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Portfolio Grid */}
+      <section id="portfolio" className="border-t border-line py-20 sm:py-24">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+            <div className="max-w-xl">
+              <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+                {t.portfolio.title}
+              </h2>
+              <p className="mt-3 text-base text-muted">{t.portfolio.subtitle}</p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {(["all", "picture_book", "characters", "editorial"] as const).map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategory(cat)}
+                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                    category === cat
+                      ? "bg-ink text-white"
+                      : "border border-line bg-white text-muted hover:border-stone-300 hover:text-ink"
+                  }`}
+                >
+                  {t.portfolio.filters[cat]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {usingSamples && (
+            <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs text-amber-900">
+              {t.portfolio.sampleNotice}
+            </div>
+          )}
+
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredItems.map((item) => {
+              const title = lang === "es" ? item.titleEs : item.titleEn;
+              const technique = lang === "es" ? item.techniqueEs : item.techniqueEn;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => openArtwork(item)}
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white text-left transition hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-md"
+                >
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-paper/70 p-2">
+                    <img
+                      src={item.src}
+                      alt={title}
+                      className="h-full w-full rounded-lg object-contain transition duration-500 group-hover:scale-[1.02]"
+                    />
+                  </div>
+                  <div className="p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-display text-base font-semibold text-ink">
+                        {title}
+                      </h3>
+                      <span className="rounded-full bg-paper px-2.5 py-0.5 text-[11px] font-medium text-muted">
+                        {t.portfolio.filters[item.category]}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-muted">{technique}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Process */}
+      <section id="process" className="border-t border-line bg-white py-20 sm:py-24">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+              {t.process.title}
+            </h2>
+            <p className="mt-3 text-base text-muted">{t.process.subtitle}</p>
+          </div>
+
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {t.process.steps.map((step) => (
+              <div
+                key={step.num}
+                className="rounded-2xl border border-line bg-paper/50 p-6"
+              >
+                <span className="font-display text-sm font-bold text-accent">
+                  {step.num}
+                </span>
+                <h3 className="mt-3 font-display text-lg font-semibold text-ink">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Calculator & Quote Form */}
+      <CostCalculatorSection
+        lang={lang}
+        currency={currency}
+        onCurrencyChange={handleCurrencyChange}
+        preselectedNote={preselectedNote}
+      />
+
+      {/* Footer */}
+      <footer className="border-t border-line bg-white py-10">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-5 text-sm text-muted sm:flex-row sm:items-center sm:px-8">
+          <p>© {new Date().getFullYear()} {t.footer.rights}</p>
+          <div className="flex flex-wrap items-center gap-5">
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="transition hover:text-ink"
+            >
+              {CONTACT_EMAIL}
+            </a>
+            <a
+              href="https://www.instagram.com/pablomiguel.ilustra/"
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:text-ink"
+            >
+              {t.footer.instagram}
+            </a>
+            <a
+              href="https://www.tiktok.com/@pablomiguel.ilustra"
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:text-ink"
+            >
+              {t.footer.tiktok}
+            </a>
+            <Link href="/dashboard" className="transition hover:text-ink">
+              {t.footer.dashboard}
+            </Link>
+          </div>
+        </div>
+      </footer>
+
+      {/* Lightbox Modal */}
+      {selectedArtwork && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+          onClick={() => setSelectedArtwork(null)}
+        >
+          <div
+            className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-7"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedArtwork(null)}
+              aria-label={t.portfolio.closeModal}
+              className="absolute right-4 top-4 rounded-full border border-line bg-white p-2 text-muted transition hover:text-ink"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="overflow-hidden rounded-xl bg-paper">
+              <img
+                src={selectedArtwork.src}
+                alt={lang === "es" ? selectedArtwork.titleEs : selectedArtwork.titleEn}
+                className="max-h-[60vh] w-full object-contain"
+              />
+            </div>
+
+            <div className="mt-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <h3 className="font-display text-xl font-semibold text-ink">
+                  {lang === "es" ? selectedArtwork.titleEs : selectedArtwork.titleEn}
+                </h3>
+                <p className="mt-1 text-sm text-muted">
+                  {lang === "es"
+                    ? selectedArtwork.descriptionEs
+                    : selectedArtwork.descriptionEn}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-3 text-xs text-muted">
+                  <span>
+                    <strong className="text-ink">{t.portfolio.technique}:</strong>{" "}
+                    {lang === "es"
+                      ? selectedArtwork.techniqueEs
+                      : selectedArtwork.techniqueEn}
+                  </span>
+                  <span>
+                    <strong className="text-ink">{t.portfolio.category}:</strong>{" "}
+                    {t.portfolio.filters[selectedArtwork.category]}
+                  </span>
+                </div>
+              </div>
+
+              <a
+                href="#calculator"
+                onClick={() => {
+                  const title =
+                    lang === "es" ? selectedArtwork.titleEs : selectedArtwork.titleEn;
+                  setPreselectedNote(
+                    lang === "es"
+                      ? `Me interesa un estilo similar a "${title}".`
+                      : `I'm interested in a style similar to "${title}".`
+                  );
+                  setSelectedArtwork(null);
+                }}
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-stone-800"
+              >
+                {t.portfolio.inquireArtwork}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

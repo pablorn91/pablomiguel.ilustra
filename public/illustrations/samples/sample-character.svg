@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 700" fill="none">
+  <rect width="560" height="700" fill="#FDF7F2"/>
+  <circle cx="280" cy="250" r="118" fill="#F4D3BD"/>
+  <circle cx="245" cy="240" r="10" fill="#44403C"/>
+  <circle cx="315" cy="240" r="10" fill="#44403C"/>
+  <path d="M256 276 Q280 296 304 276" stroke="#78350F" stroke-width="5" stroke-linecap="round"/>
+  <path d="M175 505 C175 415, 385 415, 385 505" fill="#E09F7D" opacity="0.82"/>
+  <circle cx="150" cy="575" r="18" fill="#D97706" opacity="0.65"/>
+  <circle cx="205" cy="575" r="18" fill="#84A98C" opacity="0.75"/>
+  <circle cx="260" cy="575" r="18" fill="#6D9DC5" opacity="0.75"/>
+  <text x="40" y="60" font-family="system-ui, sans-serif" font-size="17" font-weight="600" fill="#78716C">MUESTRA · PERSONAJES</text>
+  <text x="40" y="86" font-family="system-ui, sans-serif" font-size="13" fill="#A8A29E">Estudio de color y expresiones</text>
+</svg>

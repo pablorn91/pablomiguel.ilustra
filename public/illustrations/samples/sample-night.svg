@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none">
+  <rect width="800" height="560" fill="#EEF3F8"/>
+  <rect y="365" width="800" height="195" fill="#CBDCEB"/>
+  <circle cx="620" cy="120" r="48" fill="#FEF3C7" opacity="0.9"/>
+  <circle cx="220" cy="195" r="22" fill="#F59E0B" opacity="0.75"/>
+  <circle cx="360" cy="160" r="16" fill="#F59E0B" opacity="0.65"/>
+  <circle cx="485" cy="215" r="20" fill="#F59E0B" opacity="0.75"/>
+  <path d="M120 420 Q280 390 420 425 T700 410" stroke="#7BA2C4" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+  <text x="40" y="64" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#475569">MUESTRA · EDITORIAL</text>
+  <text x="40" y="92" font-family="system-ui, sans-serif" font-size="14" fill="#64748B">Coloca tus fotos en public/illustrations/</text>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none">
+  <rect width="800" height="560" fill="#FBF8F1"/>
+  <ellipse cx="400" cy="490" rx="370" ry="120" fill="#DDE8C7"/>
+  <ellipse cx="220" cy="480" rx="220" ry="85" fill="#C7DCAA"/>
+  <circle cx="620" cy="135" r="56" fill="#FDE68A" opacity="0.85"/>
+  <path d="M120 380 Q240 280 390 365 T690 340" stroke="#9BB686" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.5"/>
+  <circle cx="330" cy="315" r="46" fill="#E89A6D" opacity="0.78"/>
+  <circle cx="445" cy="340" r="32" fill="#D97757" opacity="0.72"/>
+  <text x="40" y="64" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#78716C">MUESTRA · LIBRO ÁLBUM</text>
+  <text x="40" y="92" font-family="system-ui, sans-serif" font-size="14" fill="#A8A29E">Coloca tus fotos en public/illustrations/</text>
+</svg>
