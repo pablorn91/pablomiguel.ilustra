@@ -23,7 +23,7 @@ interface PortfolioExperienceProps {
 }
 
 const CONTACT_EMAIL =
-  process.env.NEXT_PUBLIC_CONTACT_EMAIL || "pablomiguel.ilustra@yahoo.com";
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL || "pablomiguel.ilustra@gmail.com";
 
 export default function PortfolioExperience({
   items,

@@ -139,7 +139,7 @@ export const COPY = {
       submitting: "Enviando consulta...",
       successTitle: "¡Consulta enviada con éxito!",
       successDesc:
-        "Recibí los detalles de tu proyecto y la estimación. Te responderé pronto desde pablomiguel.ilustra@yahoo.com.",
+        "Recibí los detalles de tu proyecto y la estimación. Te responderé pronto desde pablomiguel.ilustra@gmail.com.",
       sendAnother: "Enviar otra consulta",
       directMailNote: "¿Prefieres escribir directamente? Haz clic en",
       errorMsg: "No se pudo guardar en el servidor en este momento, pero puedes enviarme la consulta por correo directo.",
@@ -290,7 +290,7 @@ export const COPY = {
       submitting: "Sending inquiry...",
       successTitle: "Quote request received!",
       successDesc:
-        "I've saved your project specifications and estimate. I'll reply soon from pablomiguel.ilustra@yahoo.com.",
+        "I've saved your project specifications and estimate. I'll reply soon from pablomiguel.ilustra@gmail.com.",
       sendAnother: "Send another inquiry",
       directMailNote: "Prefer writing directly? Email",
       errorMsg: "Could not save to the database right now, but you can send your inquiry directly by email.",
