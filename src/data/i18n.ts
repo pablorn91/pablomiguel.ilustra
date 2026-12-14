@@ -13,8 +13,8 @@ export const COPY = {
       eyebrow: "Ilustrador editorial y de libros infantiles",
       title: "Historias ilustradas con calidez, textura y personajes memorables.",
       subtitle:
-        "Especializado en acuarela digital, álbum ilustrado y desarrollo visual de personajes para editoriales y autores independientes.",
-      ctaPrimary: "Calcular costo de libro",
+        "Especializado en acuarela digital y álbum ilustrado completo para editoriales y autores independientes. Tiempo estimado: 5–8 semanas.",
+      ctaPrimary: "Encargar un álbum ilustrado",
       ctaSecondary: "Ver portafolio",
       emailLabel: "Contacto directo:",
       availability: "Agenda abierta para proyectos 2026–2027",
@@ -164,8 +164,8 @@ export const COPY = {
       eyebrow: "Editorial & Children's Book Illustrator",
       title: "Illustrated stories with warmth, texture, and memorable characters.",
       subtitle:
-        "Specialized in digital watercolor, picture books, and character development for publishers and independent authors.",
-      ctaPrimary: "Estimate book cost",
+        "Specialized in digital watercolor and complete picture books for publishers and independent authors. Typical timeline: 5–8 weeks.",
+      ctaPrimary: "Commission a picture book",
       ctaSecondary: "View portfolio",
       emailLabel: "Direct email:",
       availability: "Booking projects for 2026–2027",
