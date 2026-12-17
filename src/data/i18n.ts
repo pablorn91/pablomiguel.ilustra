@@ -61,6 +61,8 @@ export const COPY = {
           desc: "Exportación en alta resolución (CMYK/RGB, 300 DPI, sangrados) compatible con editoriales, Amazon KDP o IngramSpark.",
         },
       ],
+      visualTitle: "Del personaje a la doble página terminada",
+      visualLabels: ["Personaje", "Escena narrativa", "Color y atmósfera", "Doble página"],
     },
     calculator: {
       title: "Cotizador de proyectos de libros infantiles",
@@ -145,6 +147,36 @@ export const COPY = {
       errorMsg: "No se pudo guardar en el servidor en este momento, pero puedes enviarme la consulta por correo directo.",
       mailtoFallback: "Abrir en mi correo",
     },
+    faq: {
+      title: "Preguntas frecuentes",
+      items: [
+        {
+          q: "¿Necesito tener el manuscrito terminado?",
+          a: "No. Puedes compartir tu historia o idea, la edad lectora y el formato que imaginas; el primer paso es revisar el proyecto y preparar un presupuesto.",
+        },
+        {
+          q: "¿Cómo son las revisiones?",
+          a: "Revisamos personajes, storyboard y color por etapas, para validar ritmo y composiciones antes de cerrar cada ilustración. Las rondas exactas se confirman en el presupuesto.",
+        },
+        {
+          q: "¿Qué derechos de uso incluye?",
+          a: "El cotizador permite añadir la cesión de derechos comerciales exclusivos. El alcance final de los derechos queda definido en el presupuesto detallado.",
+        },
+        {
+          q: "¿Cómo se organiza el pago?",
+          a: "El calendario de pagos se confirma en el presupuesto detallado antes de empezar el proyecto.",
+        },
+        {
+          q: "¿Qué archivos recibo al final?",
+          a: "Archivos en alta resolución listos para imprenta, con sangrados, compatibles con editoriales, Amazon KDP o IngramSpark.",
+        },
+      ],
+    },
+    closing: {
+      title: "¿Listo para dar vida a tu álbum ilustrado?",
+      subtitle: "Cuéntame tu historia y te preparo un presupuesto detallado para un álbum completo.",
+      cta: "Encargar un álbum ilustrado",
+    },
     footer: {
       rights: "Pablo Miguel Ilustración. Todos los derechos reservados.",
       instagram: "Instagram",
@@ -212,6 +244,8 @@ export const COPY = {
           desc: "High-resolution files (300 DPI, bleed included) ready for traditional publishers, KDP, or IngramSpark.",
         },
       ],
+      visualTitle: "From character to finished spread",
+      visualLabels: ["Character", "Narrative scene", "Color & atmosphere", "Double-page spread"],
     },
     calculator: {
       title: "Children's Book Cost Estimator",
@@ -295,6 +329,36 @@ export const COPY = {
       directMailNote: "Prefer writing directly? Email",
       errorMsg: "Could not save to the database right now, but you can send your inquiry directly by email.",
       mailtoFallback: "Open in email app",
+    },
+    faq: {
+      title: "Frequently asked questions",
+      items: [
+        {
+          q: "Do I need a finished manuscript?",
+          a: "No. Share your story or idea, target reader age and the format you have in mind; the first step is reviewing the project and preparing a quote.",
+        },
+        {
+          q: "How do revisions work?",
+          a: "We review characters, storyboard and color in stages, checking pacing and compositions before each illustration is finished. Exact review rounds are confirmed in the quote.",
+        },
+        {
+          q: "What usage rights are included?",
+          a: "The estimator can include a full exclusive commercial buyout. Final rights are defined clearly in the tailored quote.",
+        },
+        {
+          q: "How is payment organized?",
+          a: "The payment schedule is confirmed in the tailored quote before the project begins.",
+        },
+        {
+          q: "What files do I receive at the end?",
+          a: "High-resolution, print-ready files with bleed, compatible with publishers, Amazon KDP or IngramSpark.",
+        },
+      ],
+    },
+    closing: {
+      title: "Ready to bring your picture book to life?",
+      subtitle: "Tell me about your story and I will prepare a tailored quote for a complete picture book.",
+      cta: "Commission a picture book",
     },
     footer: {
       rights: "Pablo Miguel Ilustración. All rights reserved.",

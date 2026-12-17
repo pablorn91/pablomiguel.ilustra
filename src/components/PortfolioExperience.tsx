@@ -29,7 +29,7 @@ export default function PortfolioExperience({
   items,
   usingSamples,
 }: PortfolioExperienceProps) {
-  const [lang, setLang] = useState<Lang>("es");
+  const [lang, setLang] = useState<Lang>("en");
   const [currency, setCurrency] = useState<Currency>("USD");
   const [category, setCategory] = useState<"all" | ArtworkCategory>("all");
   const [selectedArtwork, setSelectedArtwork] = useState<IllustrationItem | null>(null);
@@ -92,6 +92,18 @@ export default function PortfolioExperience({
     }).catch(() => {});
   }
 
+  const processVisuals = useMemo(() => {
+    const picks = [
+      items.find((item) => item.category === "characters"),
+      items.find((item) => item.category === "picture_book"),
+      items.find((item) => item.category === "editorial"),
+      items.find(
+        (item) => item.category === "picture_book" && item.aspect === "landscape"
+      ),
+    ].filter((item): item is IllustrationItem => Boolean(item));
+    return Array.from(new Map(picks.map((item) => [item.id, item])).values()).slice(0, 4);
+  }, [items]);
+
   const filteredItems = useMemo(() => {
     if (category === "all") return items;
     return items.filter((item) => item.category === category);
@@ -130,7 +142,7 @@ export default function PortfolioExperience({
             {/* Language toggle */}
             <div className="inline-flex items-center rounded-full border border-line bg-paper p-0.5 text-xs">
               <Globe className="ml-2 mr-1 h-3.5 w-3.5 text-muted" />
-              {(["es", "en"] as Lang[]).map((l) => (
+              {(["en", "es"] as Lang[]).map((l) => (
                 <button
                   key={l}
                   type="button"
@@ -316,6 +328,28 @@ export default function PortfolioExperience({
             <p className="mt-3 text-base text-muted">{t.process.subtitle}</p>
           </div>
 
+          {processVisuals.length > 0 && (
+            <div className="mt-12">
+              <h3 className="font-display text-xl font-semibold tracking-tight text-ink">
+                {t.process.visualTitle}
+              </h3>
+              <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                {processVisuals.map((item, index) => (
+                  <figure key={item.id} className="overflow-hidden rounded-2xl border border-line bg-paper/50">
+                    <img
+                      src={item.src}
+                      alt={lang === "es" ? item.titleEs : item.titleEn}
+                      className="aspect-[4/3] w-full object-cover"
+                    />
+                    <figcaption className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted">
+                      {t.process.visualLabels[index] ?? (lang === "es" ? item.titleEs : item.titleEn)}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {t.process.steps.map((step) => (
               <div
@@ -342,6 +376,53 @@ export default function PortfolioExperience({
         onCurrencyChange={handleCurrencyChange}
         preselectedNote={preselectedNote}
       />
+
+      {/* FAQ */}
+      <section className="border-t border-line bg-white py-20 sm:py-24">
+        <div className="mx-auto max-w-4xl px-5 sm:px-8">
+          <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            {t.faq.title}
+          </h2>
+          <div className="mt-10 divide-y divide-line border-y border-line">
+            {t.faq.items.map((item) => (
+              <details key={item.q} className="group py-5">
+                <summary className="cursor-pointer list-none font-display text-base font-semibold text-ink marker:hidden">
+                  {item.q}
+                </summary>
+                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Closing CTA */}
+      <section className="border-t border-line bg-paper/60 py-16 sm:py-20">
+        <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
+          <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            {t.closing.title}
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted">
+            {t.closing.subtitle}
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+            <a
+              href="#contact"
+              className="inline-flex items-center gap-2 rounded-xl bg-ink px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-stone-800"
+            >
+              <Sparkles className="h-4 w-4 text-amber-300" />
+              {t.closing.cta}
+            </a>
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-6 py-3.5 text-sm font-semibold text-ink transition hover:border-stone-300 hover:bg-paper"
+            >
+              <Mail className="h-4 w-4 text-accent" />
+              {CONTACT_EMAIL}
+            </a>
+          </div>
+        </div>
+      </section>
 
       {/* Footer */}
       <footer className="border-t border-line bg-white py-10">
