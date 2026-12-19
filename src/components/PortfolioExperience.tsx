@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import {
   ArrowRight,
-  BarChart3,
   BookOpen,
   Globe,
   Instagram,
@@ -92,6 +90,14 @@ export default function PortfolioExperience({
     }).catch(() => {});
   }
 
+  const heroItem = useMemo(
+    () =>
+      items.find(
+        (item) => item.category === "picture_book" && item.aspect === "landscape"
+      ) || items[0],
+    [items]
+  );
+
   const processVisuals = useMemo(() => {
     const picks = [
       items.find((item) => item.category === "characters"),
@@ -172,39 +178,32 @@ export default function PortfolioExperience({
               ))}
             </div>
 
-            <Link
-              href="/dashboard"
-              title={t.nav.dashboard}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-muted transition hover:border-stone-300 hover:text-ink"
-            >
-              <BarChart3 className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{t.nav.dashboard}</span>
-            </Link>
           </div>
         </div>
       </header>
 
       {/* Hero */}
-      <section className="mx-auto max-w-6xl px-5 pb-16 pt-16 sm:px-8 sm:pb-24 sm:pt-24">
-        <div className="max-w-3xl">
+      <section className="mx-auto max-w-6xl px-5 pb-14 pt-10 sm:px-8 sm:pb-20 sm:pt-16">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3.5 py-1.5 text-xs font-medium text-muted">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             <span>{t.hero.availability}</span>
           </div>
 
-          <p className="mt-6 text-sm font-semibold uppercase tracking-wider text-accent">
+          <p className="mt-5 text-sm font-semibold uppercase tracking-wider text-accent">
             {t.hero.eyebrow}
           </p>
 
-          <h1 className="mt-3 font-display text-4xl font-bold leading-[1.12] tracking-tight text-ink sm:text-5xl lg:text-6xl">
+          <h1 className="mt-3 font-display text-[2.35rem] font-bold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-[3.4rem]">
             {t.hero.title}
           </h1>
 
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
             {t.hero.subtitle}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3.5">
+          <div className="mt-7 flex flex-wrap items-center gap-3.5">
             <a
               href="#calculator"
               className="inline-flex items-center gap-2 rounded-xl bg-ink px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-stone-800"
@@ -222,28 +221,25 @@ export default function PortfolioExperience({
             </a>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-6 text-sm text-muted">
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="inline-flex items-center gap-2 transition hover:text-ink"
-            >
-              <Mail className="h-4 w-4 text-accent" />
-              <span>
-                {t.hero.emailLabel}{" "}
-                <strong className="font-medium text-ink">{CONTACT_EMAIL}</strong>
-              </span>
-            </a>
-
-            <a
-              href="https://www.instagram.com/pablomiguel.ilustra/"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 transition hover:text-ink"
-            >
-              <Instagram className="h-4 w-4 text-accent" />
-              @pablomiguel.ilustra
-            </a>
           </div>
+
+          {heroItem && (
+            <figure className="overflow-hidden rounded-[2rem] border border-line bg-paper/60 shadow-sm">
+              <img
+                src={heroItem.src}
+                alt={lang === "es" ? heroItem.titleEs : heroItem.titleEn}
+                className="aspect-[4/3] w-full object-cover"
+              />
+              <figcaption className="flex items-center justify-between gap-4 px-5 py-4 text-sm">
+                <span className="font-display font-semibold text-ink">
+                  {lang === "es" ? heroItem.titleEs : heroItem.titleEn}
+                </span>
+                <span className="shrink-0 text-xs font-semibold uppercase tracking-wider text-muted">
+                  {t.portfolio.filters[heroItem.category]}
+                </span>
+              </figcaption>
+            </figure>
+          )}
         </div>
       </section>
 
@@ -293,11 +289,11 @@ export default function PortfolioExperience({
                   onClick={() => openArtwork(item)}
                   className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white text-left transition hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-md"
                 >
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-paper/70 p-2">
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-paper/70">
                     <img
                       src={item.src}
                       alt={title}
-                      className="h-full w-full rounded-lg object-contain transition duration-500 group-hover:scale-[1.02]"
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
                     />
                   </div>
                   <div className="p-4">
@@ -319,7 +315,7 @@ export default function PortfolioExperience({
       </section>
 
       {/* Process */}
-      <section id="process" className="border-t border-line bg-white py-20 sm:py-24">
+      <section id="process" className="border-t border-line bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="max-w-2xl">
             <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
@@ -329,7 +325,7 @@ export default function PortfolioExperience({
           </div>
 
           {processVisuals.length > 0 && (
-            <div className="mt-12">
+            <div className="mt-10">
               <h3 className="font-display text-xl font-semibold tracking-tight text-ink">
                 {t.process.visualTitle}
               </h3>
@@ -350,11 +346,11 @@ export default function PortfolioExperience({
             </div>
           )}
 
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {t.process.steps.map((step) => (
               <div
                 key={step.num}
-                className="rounded-2xl border border-line bg-paper/50 p-6"
+                className="rounded-2xl border border-line bg-paper/50 p-5"
               >
                 <span className="font-display text-sm font-bold text-accent">
                   {step.num}
@@ -386,8 +382,11 @@ export default function PortfolioExperience({
           <div className="mt-10 divide-y divide-line border-y border-line">
             {t.faq.items.map((item) => (
               <details key={item.q} className="group py-5">
-                <summary className="cursor-pointer list-none font-display text-base font-semibold text-ink marker:hidden">
-                  {item.q}
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-base font-semibold text-ink marker:hidden [&::-webkit-details-marker]:hidden">
+                  <span>{item.q}</span>
+                  <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line text-lg leading-none text-muted transition group-open:rotate-45">
+                    +
+                  </span>
                 </summary>
                 <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">{item.a}</p>
               </details>
@@ -451,9 +450,6 @@ export default function PortfolioExperience({
             >
               {t.footer.tiktok}
             </a>
-            <Link href="/dashboard" className="transition hover:text-ink">
-              {t.footer.dashboard}
-            </Link>
           </div>
         </div>
       </footer>
