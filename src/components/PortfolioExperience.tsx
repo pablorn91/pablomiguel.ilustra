@@ -426,14 +426,6 @@ export default function PortfolioExperience({
         </div>
       </section>
 
-      {/* Calculator & Quote Form */}
-      <CostCalculatorSection
-        lang={lang}
-        currency={currency}
-        onCurrencyChange={handleCurrencyChange}
-        preselectedNote={preselectedNote}
-      />
-
       {/* FAQ */}
       <section className="border-t border-line bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-4xl px-5 sm:px-8">
@@ -456,19 +448,13 @@ export default function PortfolioExperience({
         </div>
       </section>
 
-      {/* Availability list */}
-      <section className="border-t border-line bg-white py-16 sm:py-20">
-        <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">{t.subscribe.title}</h2>
-          <p className="mx-auto mt-3 max-w-2xl leading-relaxed text-muted">{t.subscribe.desc}</p>
-          <form onSubmit={handleSubscribe} className="mx-auto mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
-            <label className="sr-only" htmlFor="availability-email">{t.subscribe.placeholder}</label>
-            <input id="availability-email" type="email" required value={subscribeEmail} onChange={(e) => setSubscribeEmail(e.target.value)} placeholder={t.subscribe.placeholder} className="min-h-12 flex-1 rounded-xl border border-line px-4 text-ink outline-none focus:border-accent" />
-            <button type="submit" className="min-h-12 rounded-xl bg-ink px-6 text-sm font-semibold text-white transition hover:bg-stone-800">{t.subscribe.cta}</button>
-          </form>
-          {subscribeState !== "idle" && <p role="status" className="mt-4 text-sm text-muted">{subscribeState === "success" ? t.subscribe.success : t.subscribe.error}</p>}
-        </div>
-      </section>
+      {/* Calculator & Quote Form */}
+      <CostCalculatorSection
+        lang={lang}
+        currency={currency}
+        onCurrencyChange={handleCurrencyChange}
+        preselectedNote={preselectedNote}
+      />
 
       {/* Closing CTA */}
       <section className="border-t border-line bg-paper/60 py-16 sm:py-20">
@@ -495,6 +481,20 @@ export default function PortfolioExperience({
               {CONTACT_EMAIL}
             </a>
           </div>
+        </div>
+      </section>
+
+      {/* Availability list */}
+      <section className="border-t border-line bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
+          <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">{t.subscribe.title}</h2>
+          <p className="mx-auto mt-3 max-w-2xl leading-relaxed text-muted">{t.subscribe.desc}</p>
+          <form onSubmit={handleSubscribe} className="mx-auto mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
+            <label className="sr-only" htmlFor="availability-email">{t.subscribe.placeholder}</label>
+            <input id="availability-email" type="email" required value={subscribeEmail} onChange={(e) => setSubscribeEmail(e.target.value)} placeholder={t.subscribe.placeholder} className="min-h-12 flex-1 rounded-xl border border-line px-4 text-ink outline-none focus:border-accent" />
+            <button type="submit" className="min-h-12 rounded-xl bg-ink px-6 text-sm font-semibold text-white transition hover:bg-stone-800">{t.subscribe.cta}</button>
+          </form>
+          {subscribeState !== "idle" && <p role="status" className="mt-4 text-sm text-muted">{subscribeState === "success" ? t.subscribe.success : t.subscribe.error}</p>}
         </div>
       </section>
 
