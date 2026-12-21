@@ -19,6 +19,22 @@ export const COPY = {
       emailLabel: "Contacto directo:",
       availability: "Agenda abierta para proyectos 2026–2027",
     },
+    routes: {
+      eyebrow: "Dos caminos, un mismo cuidado",
+      title: "¿Cómo quieres trabajar conmigo?",
+      authors: {
+        title: "Para autores",
+        desc: "Álbum completo para autopublicación o presentación editorial, con personajes consistentes, proceso por etapas y archivos listos para imprenta.",
+        points: ["Cotizador orientativo en USD/EUR", "Personajes, storyboard y color", "Revisiones por etapas"],
+        cta: "Cotizar mi álbum",
+      },
+      publishers: {
+        title: "Para editoriales y dirección de arte",
+        desc: "Ilustración narrativa con consistencia de personajes, entrega por hitos y presentación clara para evaluar estilo, ritmo y fiabilidad.",
+        points: ["Dummy y dobles páginas", "Calendario por etapas", "Archivos finales para producción"],
+        cta: "Escribir a Pablo",
+      },
+    },
     portfolio: {
       title: "Portafolio seleccionado",
       subtitle:
@@ -201,6 +217,22 @@ export const COPY = {
       ctaSecondary: "View portfolio",
       emailLabel: "Direct email:",
       availability: "Booking projects for 2026–2027",
+    },
+    routes: {
+      eyebrow: "Two paths, the same care",
+      title: "How would you like to work with me?",
+      authors: {
+        title: "For authors",
+        desc: "A complete picture book for self-publishing or editorial submission, with consistent characters, a staged process and print-ready files.",
+        points: ["Indicative USD/EUR estimator", "Characters, storyboard and colour", "Reviews at every stage"],
+        cta: "Estimate my picture book",
+      },
+      publishers: {
+        title: "For publishers & art directors",
+        desc: "Narrative illustration with character consistency, milestone delivery and a clear presentation for judging style, rhythm and reliability.",
+        points: ["Dummy and double-page spreads", "Staged production schedule", "Final files ready for production"],
+        cta: "Email Pablo",
+      },
     },
     portfolio: {
       title: "Selected Portfolio",

@@ -243,6 +243,40 @@ export default function PortfolioExperience({
         </div>
       </section>
 
+      {/* Client routes */}
+      <section className="border-t border-line bg-paper/50 py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <p className="text-sm font-semibold uppercase tracking-wider text-accent">{t.routes.eyebrow}</p>
+          <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{t.routes.title}</h2>
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <article className="rounded-[2rem] border border-line bg-white p-7 shadow-sm sm:p-8">
+              <h3 className="font-display text-2xl font-semibold text-ink">{t.routes.authors.title}</h3>
+              <p className="mt-3 leading-relaxed text-muted">{t.routes.authors.desc}</p>
+              <ul className="mt-6 space-y-3 text-sm text-ink">
+                {t.routes.authors.points.map((point) => (
+                  <li key={point} className="flex gap-3"><span aria-hidden="true" className="text-accent">✓</span><span>{point}</span></li>
+                ))}
+              </ul>
+              <a href="#calculator" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-ink px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-stone-800">
+                {t.routes.authors.cta}<ArrowRight className="h-4 w-4" />
+              </a>
+            </article>
+            <article className="rounded-[2rem] border border-line bg-white p-7 shadow-sm sm:p-8">
+              <h3 className="font-display text-2xl font-semibold text-ink">{t.routes.publishers.title}</h3>
+              <p className="mt-3 leading-relaxed text-muted">{t.routes.publishers.desc}</p>
+              <ul className="mt-6 space-y-3 text-sm text-ink">
+                {t.routes.publishers.points.map((point) => (
+                  <li key={point} className="flex gap-3"><span aria-hidden="true" className="text-accent">✓</span><span>{point}</span></li>
+                ))}
+              </ul>
+              <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Picture book illustration inquiry")}`} className="mt-8 inline-flex items-center gap-2 rounded-xl border border-line bg-white px-6 py-3.5 text-sm font-semibold text-ink transition hover:border-stone-300 hover:bg-paper">
+                <Mail className="h-4 w-4 text-accent" />{t.routes.publishers.cta}
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+
       {/* Portfolio Grid */}
       <section id="portfolio" className="border-t border-line py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
