@@ -33,6 +33,33 @@ export default function PortfolioExperience({
   const [selectedArtwork, setSelectedArtwork] = useState<IllustrationItem | null>(null);
   const [preselectedNote, setPreselectedNote] = useState<string>("");
   const trackedPageRef = useRef(false);
+  const [subscribeEmail, setSubscribeEmail] = useState("");
+  const [subscribeState, setSubscribeState] = useState<"idle" | "success" | "error">("idle");
+
+  function track(eventType: string, label?: string) {
+    void fetch("/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eventType, path: "/", lang, label, referrer: document.referrer || "" }),
+    }).catch(() => {});
+  }
+
+  async function handleSubscribe(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      const res = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: subscribeEmail, source: "picture-book-availability", lang }),
+      });
+      if (!res.ok) throw new Error("subscribe failed");
+      track("subscribe", "picture-book-availability");
+      setSubscribeEmail("");
+      setSubscribeState("success");
+    } catch {
+      setSubscribeState("error");
+    }
+  }
 
   const t = COPY[lang];
 
@@ -257,7 +284,7 @@ export default function PortfolioExperience({
                   <li key={point} className="flex gap-3"><span aria-hidden="true" className="text-accent">✓</span><span>{point}</span></li>
                 ))}
               </ul>
-              <a href="#calculator" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-ink px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-stone-800">
+              <a href="#calculator" onClick={() => track("route_click", "authors")} className="mt-8 inline-flex items-center gap-2 rounded-xl bg-ink px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-stone-800">
                 {t.routes.authors.cta}<ArrowRight className="h-4 w-4" />
               </a>
             </article>
@@ -269,7 +296,7 @@ export default function PortfolioExperience({
                   <li key={point} className="flex gap-3"><span aria-hidden="true" className="text-accent">✓</span><span>{point}</span></li>
                 ))}
               </ul>
-              <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Picture book illustration inquiry")}`} className="mt-8 inline-flex items-center gap-2 rounded-xl border border-line bg-white px-6 py-3.5 text-sm font-semibold text-ink transition hover:border-stone-300 hover:bg-paper">
+              <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Picture book illustration inquiry")}`} onClick={() => track("route_click", "publishers")} className="mt-8 inline-flex items-center gap-2 rounded-xl border border-line bg-white px-6 py-3.5 text-sm font-semibold text-ink transition hover:border-stone-300 hover:bg-paper">
                 <Mail className="h-4 w-4 text-accent" />{t.routes.publishers.cta}
               </a>
             </article>
@@ -426,6 +453,20 @@ export default function PortfolioExperience({
               </details>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Availability list */}
+      <section className="border-t border-line bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
+          <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">{t.subscribe.title}</h2>
+          <p className="mx-auto mt-3 max-w-2xl leading-relaxed text-muted">{t.subscribe.desc}</p>
+          <form onSubmit={handleSubscribe} className="mx-auto mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
+            <label className="sr-only" htmlFor="availability-email">{t.subscribe.placeholder}</label>
+            <input id="availability-email" type="email" required value={subscribeEmail} onChange={(e) => setSubscribeEmail(e.target.value)} placeholder={t.subscribe.placeholder} className="min-h-12 flex-1 rounded-xl border border-line px-4 text-ink outline-none focus:border-accent" />
+            <button type="submit" className="min-h-12 rounded-xl bg-ink px-6 text-sm font-semibold text-white transition hover:bg-stone-800">{t.subscribe.cta}</button>
+          </form>
+          {subscribeState !== "idle" && <p role="status" className="mt-4 text-sm text-muted">{subscribeState === "success" ? t.subscribe.success : t.subscribe.error}</p>}
         </div>
       </section>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Clock, Mail, Send, Sparkles } from "lucide-react";
 import { COPY, Lang } from "@/data/i18n";
 import {
@@ -56,6 +56,17 @@ export default function CostCalculatorSection({
   const [submitting, setSubmitting] = useState(false);
   const [submitState, setSubmitState] = useState<"idle" | "success" | "fallback">("idle");
   const [validationError, setValidationError] = useState("");
+
+  const calculatorChangesRef = useRef(0);
+  useEffect(() => {
+    calculatorChangesRef.current += 1;
+    if (calculatorChangesRef.current !== 2) return;
+    void fetch("/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eventType: "calculator_start", path: "/", lang, label: config.projectType }),
+    }).catch(() => {});
+  }, [config, lang]);
 
   const estimate = useMemo(
     () => calculateBookEstimate(config, currency),
@@ -117,6 +128,7 @@ export default function CostCalculatorSection({
       });
 
       if (res.ok) {
+        void fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventType: "quote_submit", path: "/", lang, label: clientType }) }).catch(() => {});
         setSubmitState("success");
       } else {
         setSubmitState("fallback");

@@ -188,6 +188,14 @@ export const COPY = {
         },
       ],
     },
+    subscribe: {
+      title: "Disponibilidad para nuevos álbumes",
+      desc: "Un correo tranquilo cuando abra hueco para un nuevo proyecto de álbum ilustrado. Sin spam.",
+      placeholder: "Tu correo",
+      cta: "Avísame",
+      success: "Ya estás en la lista. Gracias.",
+      error: "No se pudo guardar. Escríbeme directamente por correo.",
+    },
     closing: {
       title: "¿Listo para dar vida a tu álbum ilustrado?",
       subtitle: "Cuéntame tu historia y te preparo un presupuesto detallado para un álbum completo.",
@@ -386,6 +394,14 @@ export const COPY = {
           a: "High-resolution, print-ready files with bleed, compatible with publishers, Amazon KDP or IngramSpark.",
         },
       ],
+    },
+    subscribe: {
+      title: "Picture-book availability",
+      desc: "One quiet email when a new picture-book slot opens. No spam.",
+      placeholder: "Your email",
+      cta: "Notify me",
+      success: "You are on the list. Thank you.",
+      error: "It could not be saved. Please email me directly.",
     },
     closing: {
       title: "Ready to bring your picture book to life?",

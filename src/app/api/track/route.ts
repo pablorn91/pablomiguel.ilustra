@@ -29,11 +29,13 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json().catch(() => ({}));
-    const eventType = body?.eventType === "artwork_view" ? "artwork_view" : "page_view";
+    const allowed = ["page_view", "artwork_view", "route_click", "calculator_start", "quote_submit", "subscribe"];
+    const eventType = allowed.includes(body?.eventType) ? body.eventType : "page_view";
     const path = typeof body?.path === "string" ? body.path.slice(0, 120) : "/";
     const lang = body?.lang === "en" ? "en" : "es";
     const artworkId =
       typeof body?.artworkId === "string" ? body.artworkId.slice(0, 120) : undefined;
+    const label = typeof body?.label === "string" ? body.label.slice(0, 120) : undefined;
     const referrer = classifyReferrer(
       typeof body?.referrer === "string" ? body.referrer : undefined
     );
@@ -64,6 +66,7 @@ export async function POST(req: NextRequest) {
       path,
       lang,
       artworkId: artworkId || null,
+      label: label || null,
       referrer,
       device: classifyDevice(ua),
       visitorHash,
