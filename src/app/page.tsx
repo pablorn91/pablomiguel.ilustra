@@ -1,9 +1,17 @@
 import PortfolioExperience from "@/components/PortfolioExperience";
-import { getPortfolioGallery } from "@/lib/gallery";
+import { getPublicContent } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
-export default function HomePage() {
-  const { items, usingSamples } = getPortfolioGallery();
-  return <PortfolioExperience items={items} usingSamples={usingSamples} />;
+export default async function HomePage() {
+  const { items, usingSamples, heroItem, processVisuals } =
+    await getPublicContent();
+  return (
+    <PortfolioExperience
+      items={items}
+      usingSamples={usingSamples}
+      heroItem={heroItem}
+      processVisuals={processVisuals}
+    />
+  );
 }

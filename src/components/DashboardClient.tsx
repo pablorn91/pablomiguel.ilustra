@@ -24,6 +24,7 @@ import {
   Users,
 } from "lucide-react";
 import { Currency, formatMoney } from "@/data/pricing";
+import ContentEditor from "@/components/ContentEditor";
 
 interface QuoteRecord {
   _id: string;
@@ -396,6 +397,7 @@ export default function DashboardClient({
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-5 py-8 sm:px-8">
+        <ContentEditor />
         {stats && !stats.mongoConfigured && (
           <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950">
             <p className="font-semibold">Conecta tu cluster de MongoDB Atlas (512 MB gratis)</p>

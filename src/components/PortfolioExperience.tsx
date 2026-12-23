@@ -18,6 +18,8 @@ import { Currency } from "@/data/pricing";
 interface PortfolioExperienceProps {
   items: IllustrationItem[];
   usingSamples: boolean;
+  heroItem?: IllustrationItem | null;
+  processVisuals?: IllustrationItem[];
 }
 
 const CONTACT_EMAIL =
@@ -26,6 +28,8 @@ const CONTACT_EMAIL =
 export default function PortfolioExperience({
   items,
   usingSamples,
+  heroItem: heroProp,
+  processVisuals: processProp,
 }: PortfolioExperienceProps) {
   const [lang, setLang] = useState<Lang>("en");
   const [currency, setCurrency] = useState<Currency>("USD");
@@ -136,13 +140,16 @@ export default function PortfolioExperience({
 
   const heroItem = useMemo(
     () =>
+      heroProp ||
       items.find(
         (item) => item.category === "picture_book" && item.aspect === "landscape"
-      ) || items[0],
-    [items]
+      ) ||
+      items[0],
+    [items, heroProp]
   );
 
   const processVisuals = useMemo(() => {
+    if (processProp && processProp.length) return processProp.slice(0, 4);
     const picks = [
       items.find((item) => item.category === "characters"),
       items.find((item) => item.category === "picture_book"),
@@ -152,7 +159,7 @@ export default function PortfolioExperience({
       ),
     ].filter((item): item is IllustrationItem => Boolean(item));
     return Array.from(new Map(picks.map((item) => [item.id, item])).values()).slice(0, 4);
-  }, [items]);
+  }, [items, processProp]);
 
   const filteredItems = useMemo(() => {
     if (category === "all") return items;

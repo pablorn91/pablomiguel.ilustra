@@ -55,5 +55,7 @@ async function ensureIndexes(db: Db) {
     db.collection("quotes").createIndex({ status: 1, createdAt: -1 }),
     db.collection("subscribers").createIndex({ email: 1, source: 1 }, { unique: true }),
     db.collection("subscribers").createIndex({ createdAt: -1 }),
+    db.collection("content_items").createIndex({ id: 1 }, { unique: true }),
+    db.collection("content_items").createIndex({ section: 1, order: 1 }),
   ]);
 }
