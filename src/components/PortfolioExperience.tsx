@@ -36,11 +36,26 @@ export default function PortfolioExperience({
   const [subscribeEmail, setSubscribeEmail] = useState("");
   const [subscribeState, setSubscribeState] = useState<"idle" | "success" | "error">("idle");
 
+  function utmSource(): string {
+    try {
+      return new URLSearchParams(window.location.search).get("utm_source") || "";
+    } catch {
+      return "";
+    }
+  }
+
   function track(eventType: string, label?: string) {
     void fetch("/api/track", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ eventType, path: "/", lang, label, referrer: document.referrer || "" }),
+      body: JSON.stringify({
+        eventType,
+        path: "/",
+        lang,
+        label,
+        referrer: document.referrer || "",
+        utmSource: utmSource(),
+      }),
     }).catch(() => {});
   }
 
@@ -81,6 +96,8 @@ export default function PortfolioExperience({
         path: "/",
         lang,
         referrer: document.referrer || "",
+        utmSource:
+          new URLSearchParams(window.location.search).get("utm_source") || "",
       }),
     }).catch(() => {});
   }, [lang]);
@@ -157,7 +174,7 @@ export default function PortfolioExperience({
           </a>
 
           <nav className="hidden items-center gap-6 text-sm font-medium text-muted md:flex">
-            <a href="#portfolio" className="transition hover:text-ink">
+            <a href="#portfolio" onClick={() => track("portfolio_open", "nav")} className="transition hover:text-ink">
               {t.nav.portfolio}
             </a>
             <a href="#process" className="transition hover:text-ink">
@@ -241,6 +258,7 @@ export default function PortfolioExperience({
 
             <a
               href="#portfolio"
+              onClick={() => track("portfolio_open", "hero")}
               className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-6 py-3.5 text-sm font-semibold text-ink transition hover:border-stone-300 hover:bg-paper"
             >
               {t.hero.ctaSecondary}

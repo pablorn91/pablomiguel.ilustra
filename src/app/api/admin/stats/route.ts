@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAuthenticatedAdmin } from "@/lib/auth";
 import { getDb, isMongoConfigured } from "@/lib/mongodb";
+import { CURATED_ARTWORKS, SAMPLE_ARTWORKS } from "@/data/illustrations";
 
 function buildLast14Days(): string[] {
   const days: string[] = [];
@@ -11,6 +12,57 @@ function buildLast14Days(): string[] {
     days.push(d.toISOString().slice(0, 10));
   }
   return days;
+}
+
+function emptyFunnel() {
+  return {
+    visits30d: 0,
+    uniqueVisitors30d: 0,
+    authorsClicks30d: 0,
+    publishersClicks30d: 0,
+    portfolioOpens30d: 0,
+    calculatorStarts30d: 0,
+    quoteSubmits30d: 0,
+    subscribers30d: 0,
+  };
+}
+
+function formatTitleFromFilename(filename: string): string {
+  const base = filename.replace(/\.[^.]+$/, "");
+  const formatted = base
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+  return formatted || filename;
+}
+
+function describeArtwork(artworkId: string): {
+  titleEs: string;
+  titleEn: string;
+  thumbnail: string | null;
+} {
+  const curated = CURATED_ARTWORKS[artworkId];
+  if (curated) {
+    return {
+      titleEs: curated.titleEs,
+      titleEn: curated.titleEn,
+      thumbnail: `/illustrations/${encodeURIComponent(artworkId)}`,
+    };
+  }
+  const sample = SAMPLE_ARTWORKS.find((item) => item.id === artworkId);
+  if (sample) {
+    return { titleEs: sample.titleEs, titleEn: sample.titleEn, thumbnail: sample.src };
+  }
+  const looksLikeImage = /\.(jpe?g|png|webp|avif|gif|svg)$/i.test(artworkId);
+  const fallbackTitle = formatTitleFromFilename(artworkId);
+  return {
+    titleEs: fallbackTitle,
+    titleEn: fallbackTitle,
+    thumbnail: looksLikeImage
+      ? `/illustrations/${encodeURIComponent(artworkId)}`
+      : null,
+  };
 }
 
 export async function GET() {
@@ -31,13 +83,17 @@ export async function GET() {
         quotesTotal: 0,
         newQuotesCount: 0,
         conversionRate: 0,
+        subscribersTotal: 0,
       },
+      funnel: emptyFunnel(),
       dailyViews: buildLast14Days().map((date) => ({ date, views: 0, visitors: 0 })),
       topArtworks: [],
       referrers: [],
+      countries: [],
       devices: [],
       languages: [],
       quotes: [],
+      subscribers: [],
       storage: { usedBytes: 0, limitBytes: 512 * 1024 * 1024 },
     });
   }
@@ -59,6 +115,8 @@ export async function GET() {
 
     const viewsCol = db.collection("page_views");
     const quotesCol = db.collection("quotes");
+    const subscribersCol = db.collection("subscribers");
+    const availabilityFilter = { source: "picture-book-availability" };
 
     const [
       totalViews,
@@ -68,11 +126,20 @@ export async function GET() {
       dailyAgg,
       topArtworksAgg,
       referrersAgg,
+      countriesAgg,
       devicesAgg,
       languagesAgg,
       quotesTotal,
       newQuotesCount,
       quotes,
+      authorsClicks30d,
+      publishersClicks30d,
+      portfolioOpens30d,
+      calculatorStarts30d,
+      quoteSubmits30d,
+      subscribersTotal,
+      subscribers30d,
+      subscribers,
     ] = await Promise.all([
       viewsCol.countDocuments({ eventType: "page_view" }),
       viewsCol.countDocuments({ eventType: "page_view", createdAt: { $gte: d7 } }),
@@ -123,6 +190,20 @@ export async function GET() {
         .toArray(),
       viewsCol
         .aggregate([
+          {
+            $match: {
+              eventType: "page_view",
+              country: { $type: "string", $ne: "" },
+            },
+          },
+          { $group: { _id: "$country", count: { $sum: 1 } } },
+          { $sort: { count: -1 } },
+          { $limit: 8 },
+          { $project: { _id: 0, country: "$_id", count: 1 } },
+        ])
+        .toArray(),
+      viewsCol
+        .aggregate([
           { $match: { eventType: "page_view" } },
           { $group: { _id: "$device", count: { $sum: 1 } } },
           { $project: { _id: 0, device: "$_id", count: 1 } },
@@ -138,6 +219,37 @@ export async function GET() {
       quotesCol.countDocuments({}),
       quotesCol.countDocuments({ status: "new" }),
       quotesCol.find({}).sort({ createdAt: -1 }).limit(100).toArray(),
+      viewsCol.countDocuments({
+        eventType: "route_click",
+        label: "authors",
+        createdAt: { $gte: d30 },
+      }),
+      viewsCol.countDocuments({
+        eventType: "route_click",
+        label: "publishers",
+        createdAt: { $gte: d30 },
+      }),
+      viewsCol.countDocuments({
+        eventType: "portfolio_open",
+        createdAt: { $gte: d30 },
+      }),
+      viewsCol.countDocuments({
+        eventType: "calculator_start",
+        createdAt: { $gte: d30 },
+      }),
+      // Real quote records are the source of truth for sent requests;
+      // the quote_submit event can be lost if the browser closes early.
+      quotesCol.countDocuments({ createdAt: { $gte: d30 } }),
+      subscribersCol.countDocuments(availabilityFilter),
+      subscribersCol.countDocuments({
+        ...availabilityFilter,
+        createdAt: { $gte: d30 },
+      }),
+      subscribersCol
+        .find(availabilityFilter)
+        .sort({ createdAt: -1 })
+        .limit(100)
+        .toArray(),
     ]);
 
     let usedBytes = 0;
@@ -159,7 +271,16 @@ export async function GET() {
 
     const uniqueVisitors30d = Number(uniqueVisitorsArr[0]?.count || 0);
     const conversionRate =
-      totalViews > 0 ? Number(((quotesTotal / totalViews) * 100).toFixed(1)) : 0;
+      views30d > 0 ? Number(((quoteSubmits30d / views30d) * 100).toFixed(1)) : 0;
+
+    const topArtworks = topArtworksAgg.map((a) => {
+      const artworkId = String(a.artworkId);
+      return {
+        artworkId,
+        views: Number(a.views || 0),
+        ...describeArtwork(artworkId),
+      };
+    });
 
     return NextResponse.json({
       ok: true,
@@ -172,15 +293,34 @@ export async function GET() {
         quotesTotal,
         newQuotesCount,
         conversionRate,
+        subscribersTotal,
+      },
+      funnel: {
+        visits30d: views30d,
+        uniqueVisitors30d,
+        authorsClicks30d,
+        publishersClicks30d,
+        portfolioOpens30d,
+        calculatorStarts30d,
+        quoteSubmits30d,
+        subscribers30d,
       },
       dailyViews,
-      topArtworks: topArtworksAgg,
+      topArtworks,
       referrers: referrersAgg,
+      countries: countriesAgg,
       devices: devicesAgg,
       languages: languagesAgg,
       quotes: quotes.map((q) => ({
         ...q,
         _id: q._id.toString(),
+      })),
+      subscribers: subscribers.map((s) => ({
+        _id: s._id.toString(),
+        email: typeof s.email === "string" ? s.email : "",
+        lang: s.lang === "es" ? "es" : "en",
+        source: typeof s.source === "string" ? s.source : "picture-book-availability",
+        createdAt: s.createdAt,
       })),
       storage: {
         usedBytes,
