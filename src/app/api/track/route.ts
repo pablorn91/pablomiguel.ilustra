@@ -1,6 +1,10 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/mongodb";
+import {
+  ANALYTICS_OPTOUT_COOKIE_NAME,
+  verifySessionToken,
+} from "@/lib/auth";
 
 function classifyReferrer(raw: string | undefined): string {
   if (!raw) return "direct";
@@ -25,6 +29,13 @@ export async function POST(req: NextRequest) {
   try {
     const ua = req.headers.get("user-agent") || "";
     if (isBot(ua)) {
+      return NextResponse.json({ ok: true, tracked: false });
+    }
+
+    const analyticsOptOut =
+      req.cookies.get(ANALYTICS_OPTOUT_COOKIE_NAME)?.value === "1" ||
+      verifySessionToken(req.cookies.get("pm_admin_session")?.value);
+    if (analyticsOptOut) {
       return NextResponse.json({ ok: true, tracked: false });
     }
 

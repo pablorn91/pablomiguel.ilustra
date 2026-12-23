@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   createSessionToken,
+  getAnalyticsOptOutCookieConfig,
   getClearSessionCookieConfig,
   getSessionCookieConfig,
   isAdminConfigured,
@@ -35,6 +36,7 @@ export async function POST(req: NextRequest) {
 
   const res = NextResponse.json({ ok: true });
   res.cookies.set(getSessionCookieConfig(token, isHttpsRequest(req)));
+  res.cookies.set(getAnalyticsOptOutCookieConfig(isHttpsRequest(req)));
   return res;
 }
 

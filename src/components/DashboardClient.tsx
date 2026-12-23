@@ -106,6 +106,7 @@ export default function DashboardClient({
 
   useEffect(() => {
     if (authenticated) {
+      void fetch("/api/admin/analytics-optout", { method: "POST" }).catch(() => {});
       void fetchStats();
     }
   }, [authenticated, fetchStats]);
