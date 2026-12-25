@@ -13,6 +13,7 @@ import {
   QuoteCalculatorConfig,
   TimelineType,
 } from "@/data/pricing";
+import { trackAnalyticsEvent } from "@/lib/analytics-client";
 
 interface CostCalculatorSectionProps {
   lang: Lang;
@@ -61,11 +62,7 @@ export default function CostCalculatorSection({
   useEffect(() => {
     calculatorChangesRef.current += 1;
     if (calculatorChangesRef.current !== 2) return;
-    void fetch("/api/track", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ eventType: "calculator_start", path: "/", lang, label: config.projectType }),
-    }).catch(() => {});
+    trackAnalyticsEvent({ eventType: "calculator_start", path: "/", lang, label: config.projectType });
   }, [config, lang]);
 
   const estimate = useMemo(
@@ -128,7 +125,7 @@ export default function CostCalculatorSection({
       });
 
       if (res.ok) {
-        void fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventType: "quote_submit", path: "/", lang, label: clientType }) }).catch(() => {});
+        trackAnalyticsEvent({ eventType: "quote_submit", path: "/", lang, label: clientType });
         setSubmitState("success");
       } else {
         setSubmitState("fallback");

@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import CostCalculatorSection from "@/components/CostCalculatorSection";
+import { trackAnalyticsEvent } from "@/lib/analytics-client";
 import { COPY, Lang } from "@/data/i18n";
 import { ArtworkCategory, IllustrationItem } from "@/data/illustrations";
 import { Currency } from "@/data/pricing";
@@ -49,18 +50,14 @@ export default function PortfolioExperience({
   }
 
   function track(eventType: string, label?: string) {
-    void fetch("/api/track", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        eventType,
-        path: "/",
-        lang,
-        label,
-        referrer: document.referrer || "",
-        utmSource: utmSource(),
-      }),
-    }).catch(() => {});
+    trackAnalyticsEvent({
+      eventType,
+      path: "/",
+      lang,
+      label,
+      referrer: document.referrer || "",
+      utmSource: utmSource(),
+    });
   }
 
   async function handleSubscribe(e: React.FormEvent) {
@@ -92,18 +89,14 @@ export default function PortfolioExperience({
   useEffect(() => {
     if (trackedPageRef.current) return;
     trackedPageRef.current = true;
-    void fetch("/api/track", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        eventType: "page_view",
-        path: "/",
-        lang,
-        referrer: document.referrer || "",
-        utmSource:
-          new URLSearchParams(window.location.search).get("utm_source") || "",
-      }),
-    }).catch(() => {});
+    trackAnalyticsEvent({
+      eventType: "page_view",
+      path: "/",
+      lang,
+      referrer: document.referrer || "",
+      utmSource:
+        new URLSearchParams(window.location.search).get("utm_source") || "",
+    });
   }, [lang]);
 
   useEffect(() => {
@@ -126,16 +119,12 @@ export default function PortfolioExperience({
 
   function openArtwork(item: IllustrationItem) {
     setSelectedArtwork(item);
-    void fetch("/api/track", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        eventType: "artwork_view",
-        path: "/",
-        lang,
-        artworkId: item.id,
-      }),
-    }).catch(() => {});
+    trackAnalyticsEvent({
+      eventType: "artwork_view",
+      path: "/",
+      lang,
+      artworkId: item.id,
+    });
   }
 
   const heroItem = useMemo(

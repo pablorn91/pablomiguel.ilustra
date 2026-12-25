@@ -1,9 +1,12 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
 
+export {
+  ANALYTICS_OPTOUT_COOKIE_NAME,
+  getAnalyticsOptOutCookieConfig,
+} from "@/lib/analytics-optout";
+
 const COOKIE_NAME = "pm_admin_session";
-export const ANALYTICS_OPTOUT_COOKIE_NAME = "pm_analytics_optout";
-const ANALYTICS_OPTOUT_TTL_MS = 1000 * 60 * 60 * 24 * 365; // 365 days
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 
 function getSessionSecret(): string | null {
@@ -79,17 +82,5 @@ export function getClearSessionCookieConfig(isHttps: boolean) {
     secure: isHttps,
     path: "/",
     maxAge: 0,
-  };
-}
-
-export function getAnalyticsOptOutCookieConfig(isHttps: boolean) {
-  return {
-    name: ANALYTICS_OPTOUT_COOKIE_NAME,
-    value: "1",
-    httpOnly: true,
-    sameSite: "lax" as const,
-    secure: isHttps,
-    path: "/",
-    maxAge: ANALYTICS_OPTOUT_TTL_MS / 1000,
   };
 }
