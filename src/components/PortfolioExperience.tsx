@@ -279,7 +279,10 @@ export default function PortfolioExperience({
             <figure className="overflow-hidden rounded-[2rem] border border-line bg-paper/60 shadow-sm">
               <img
                 src={heroItem.src}
-                alt={lang === "es" ? heroItem.titleEs : heroItem.titleEn}
+                alt={`${lang === "es" ? heroItem.titleEs : heroItem.titleEn} — ${lang === "es" ? heroItem.techniqueEs : heroItem.techniqueEn}`}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 className="aspect-[4/3] w-full object-cover"
               />
               <figcaption className="flex items-center justify-between gap-4 px-5 py-4 text-sm">
@@ -378,7 +381,9 @@ export default function PortfolioExperience({
                   <div className="aspect-[4/3] w-full overflow-hidden bg-paper/70">
                     <img
                       src={item.src}
-                      alt={title}
+                      alt={`${title} — ${technique}`}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
                     />
                   </div>
@@ -420,7 +425,9 @@ export default function PortfolioExperience({
                   <figure key={item.id} className="overflow-hidden rounded-2xl border border-line bg-paper/50">
                     <img
                       src={item.src}
-                      alt={lang === "es" ? item.titleEs : item.titleEn}
+                      alt={`${lang === "es" ? item.titleEs : item.titleEn} — ${lang === "es" ? item.techniqueEs : item.techniqueEn}`}
+                      loading="lazy"
+                      decoding="async"
                       className="aspect-[4/3] w-full object-cover"
                     />
                     <figcaption className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted">
