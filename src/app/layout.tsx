@@ -20,6 +20,9 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
+  verification: {
+    google: "p1teP8twOPR8pZSbodZtk1v455ZgrHlBIe-CfhMqzEY",
+  },
   openGraph: {
     type: "website",
     url: "/",
