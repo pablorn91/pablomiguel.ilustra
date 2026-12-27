@@ -22,7 +22,7 @@ export function isBlobConfigured(): boolean {
 }
 
 /**
- * Code-defined portfolio addition (2026-12-27): the Lena & Fin character
+ * Code-defined portfolio addition (2026-12-27, redeploy check): the Lena & Fin character
  * sheet. Its image is served by /api/portfolio/lena-fin-character-sheet
  * (optimized 1600px JPEG kept in the repo as text, because the dashboard
  * upload route needs Pablo's admin session and Blob is not connected).
