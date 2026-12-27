@@ -21,6 +21,78 @@ export function isBlobConfigured(): boolean {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim());
 }
 
+/**
+ * Code-defined portfolio addition (2026-12-27): the Lena & Fin character
+ * sheet. Its image is served by /api/portfolio/lena-fin-character-sheet
+ * (optimized 1600px JPEG kept in the repo as text, because the dashboard
+ * upload route needs Pablo's admin session and Blob is not connected).
+ * It is merged into the public portfolio right after "Good Morning at the
+ * Farm" even when MongoDB already holds editable items, and it is inserted
+ * into MongoDB the next time the admin dashboard loads, so from then on it
+ * is a normal editable item. If an editable item with this id already
+ * exists, the editable version always wins and nothing is merged.
+ */
+export const LENA_FIN_CHARACTER_SHEET: ContentItem = {
+  id: "lena-fin-character-sheet",
+  src: "/api/portfolio/lena-fin-character-sheet",
+  titleEs: "Lena y Fin — Hoja de personajes",
+  titleEn: "Lena & Fin — Character Sheet",
+  category: "characters",
+  techniqueEs:
+    "Acuarela digital — consistencia de personajes, emociones y paleta",
+  techniqueEn:
+    "Digital watercolor — character consistency, emotions & colour palette",
+  descriptionEs:
+    "Hoja de personajes de Lena y Fin: consistencia, emociones y paleta de color para un álbum completo.",
+  descriptionEn:
+    "Lena & Fin character sheet: character consistency, emotions and colour palette for a complete picture book.",
+  aspect: "landscape",
+  isSample: false,
+  section: "portfolio",
+  order: 0,
+  visible: true,
+  heroOrder: null,
+  processOrder: null,
+};
+
+const CODE_PORTFOLIO_ADDITIONS: ContentItem[] = [LENA_FIN_CHARACTER_SHEET];
+
+/**
+ * Insert code-defined additions that are not yet in the editable source,
+ * each immediately after "Good Morning at the Farm" (falling back to the
+ * second position). The inserted order sits between the anchor and the
+ * next portfolio item so plain order sorting keeps that position.
+ */
+export function mergeCodePortfolioAdditions(
+  source: ContentItem[]
+): ContentItem[] {
+  const missing = CODE_PORTFOLIO_ADDITIONS.filter(
+    (addition) => !source.some((item) => item.id === addition.id)
+  );
+  if (!missing.length) return source;
+  const merged = [...source];
+  for (const addition of missing) {
+    const portfolio = merged
+      .filter((item) => item.section === "portfolio")
+      .sort((a, b) => a.order - b.order);
+    const anchor =
+      portfolio.find((item) => item.titleEn === "Good Morning at the Farm") ||
+      portfolio.find((item) => item.id === "2.jpg") ||
+      portfolio[0];
+    let order = 1;
+    if (anchor) {
+      const next = portfolio.find(
+        (item) => item.id !== anchor.id && item.order > anchor.order
+      );
+      order = next
+        ? anchor.order + (next.order - anchor.order) / 2
+        : anchor.order + 1;
+    }
+    merged.push({ ...addition, order });
+  }
+  return merged;
+}
+
 /** Current static site content, expressed as editable items (seed + fallback). */
 export function staticContentItems(): ContentItem[] {
   const { items } = getPortfolioGallery();
@@ -42,16 +114,18 @@ export function staticContentItems(): ContentItem[] {
     .slice(0, 4)
     .map((item) => item.id);
 
-  return items.map((item, index) => ({
-    ...item,
-    section: "portfolio" as ContentSection,
-    order: index,
-    visible: true,
-    heroOrder: hero && item.id === hero.id ? 0 : null,
-    processOrder: processIds.includes(item.id)
-      ? processIds.indexOf(item.id)
-      : null,
-  }));
+  return mergeCodePortfolioAdditions(
+    items.map((item, index) => ({
+      ...item,
+      section: "portfolio" as ContentSection,
+      order: index,
+      visible: true,
+      heroOrder: hero && item.id === hero.id ? 0 : null,
+      processOrder: processIds.includes(item.id)
+        ? processIds.indexOf(item.id)
+        : null,
+    }))
+  );
 }
 
 function normalizeItem(raw: Record<string, unknown>): ContentItem | null {
@@ -118,7 +192,30 @@ export async function ensureContentSeeded(): Promise<{
   mongoAvailable: boolean;
 }> {
   const existing = await getEditableContent();
-  if (existing) return { items: existing, seeded: false, mongoAvailable: true };
+  if (existing) {
+    const merged = mergeCodePortfolioAdditions(existing);
+    const missing = merged.filter(
+      (item) => !existing.some((known) => known.id === item.id)
+    );
+    if (missing.length) {
+      try {
+        const db = await getDb();
+        if (db) {
+          await db.collection(CONTENT_COLLECTION).insertMany(
+            missing.map((item) => ({
+              ...item,
+              createdAt: new Date(),
+              updatedAt: new Date(),
+            }))
+          );
+        }
+      } catch {
+        // The public merge still shows the piece; insertion retries on the
+        // next dashboard load.
+      }
+    }
+    return { items: merged, seeded: false, mongoAvailable: true };
+  }
   const seed = staticContentItems();
   try {
     const db = await getDb();
@@ -152,7 +249,7 @@ export interface PublicContent {
 /** What the public page renders: editable content, static fallback otherwise. */
 export async function getPublicContent(): Promise<PublicContent> {
   const editable = await getEditableContent();
-  const source = editable || staticContentItems();
+  const source = mergeCodePortfolioAdditions(editable || staticContentItems());
   const visible = source.filter((item) => item.visible && item.src);
   const portfolio = visible
     .filter((item) => item.section === "portfolio")
@@ -190,6 +287,7 @@ export function sanitizeContentInput(
   // Only accept repo paths, https URLs or a validated data URL fallback.
   const srcOk =
     item.src.startsWith("/illustrations/") ||
+    item.src.startsWith("/api/portfolio/") ||
     item.src.startsWith("https://") ||
     /^data:image\/(jpeg|png|webp);base64,/.test(item.src);
   if (!srcOk) return null;
