@@ -58,6 +58,25 @@ export const LENA_FIN_CHARACTER_SHEET: ContentItem = {
 const CODE_PORTFOLIO_ADDITIONS: ContentItem[] = [LENA_FIN_CHARACTER_SHEET];
 
 /**
+ * Approved process sequence (2026-12-27): character sheet → narrative scene
+ * → colour & atmosphere → double-page spread. Matched by id/title so the
+ * order holds whatever processOrder values MongoDB was seeded with;
+ * "Lena Among Bunnies & Blooms" stays in the portfolio but leaves the
+ * process section.
+ */
+const PROCESS_SEQUENCE: Array<(item: ContentItem) => boolean> = [
+  (item) => item.id === "lena-fin-character-sheet",
+  (item) => item.titleEn === "Good Morning at the Farm",
+  (item) => item.titleEn.startsWith("Night Celebration"),
+  (item) => item.titleEn.startsWith("Puppies Chasing Light"),
+];
+
+function processOrderFor(item: ContentItem): number | null {
+  const index = PROCESS_SEQUENCE.findIndex((match) => match(item));
+  return index >= 0 ? index : null;
+}
+
+/**
  * Insert code-defined additions that are not yet in the editable source,
  * each immediately after "Good Morning at the Farm" (falling back to the
  * second position). The inserted order sits between the anchor and the
@@ -95,7 +114,9 @@ export function mergeCodePortfolioAdditions(
     );
     merged.push({ ...piece, order: insertAt });
   }
-  return merged;
+  // Pin the approved process sequence (and clear any other processOrder,
+  // e.g. the old seeded "Lena Among Bunnies & Blooms" pick).
+  return merged.map((item) => ({ ...item, processOrder: processOrderFor(item) }));
 }
 
 /** Current static site content, expressed as editable items (seed + fallback). */

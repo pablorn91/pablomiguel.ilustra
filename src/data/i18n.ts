@@ -78,7 +78,7 @@ export const COPY = {
         },
       ],
       visualTitle: "Del personaje a la doble página terminada",
-      visualLabels: ["Personaje", "Escena narrativa", "Color y atmósfera", "Doble página"],
+      visualLabels: ["Hoja de personajes", "Escena narrativa", "Color y atmósfera", "Doble página"],
     },
     calculator: {
       title: "Cotizador de proyectos de libros infantiles",
@@ -285,7 +285,7 @@ export const COPY = {
         },
       ],
       visualTitle: "From character to finished spread",
-      visualLabels: ["Character", "Narrative scene", "Color & atmosphere", "Double-page spread"],
+      visualLabels: ["Character sheet", "Narrative scene", "Color & atmosphere", "Double-page spread"],
     },
     calculator: {
       title: "Children's Book Cost Estimator",

@@ -139,13 +139,12 @@ export default function PortfolioExperience({
 
   const processVisuals = useMemo(() => {
     if (processProp && processProp.length) return processProp.slice(0, 4);
+    // Approved sequence: character sheet → scene → colour → spread.
     const picks = [
-      items.find((item) => item.category === "characters"),
-      items.find((item) => item.category === "picture_book"),
-      items.find((item) => item.category === "editorial"),
-      items.find(
-        (item) => item.category === "picture_book" && item.aspect === "landscape"
-      ),
+      items.find((item) => item.id === "lena-fin-character-sheet"),
+      items.find((item) => item.titleEn === "Good Morning at the Farm"),
+      items.find((item) => item.titleEn.startsWith("Night Celebration")),
+      items.find((item) => item.titleEn.startsWith("Puppies Chasing Light")),
     ].filter((item): item is IllustrationItem => Boolean(item));
     return Array.from(new Map(picks.map((item) => [item.id, item])).values()).slice(0, 4);
   }, [items, processProp]);
